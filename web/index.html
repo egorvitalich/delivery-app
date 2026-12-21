@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доставка - личный кабинет</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">Доставка</div>
+    <div class="version" id="version">версия: ...</div>
+</header>
+
+<main class="card">
+    <!-- Экран входа и регистрации -->
+    <section id="auth-screen">
+        <div class="tabs" role="tablist">
+            <button class="tab active" id="tab-login" type="button">Вход</button>
+            <button class="tab" id="tab-register" type="button">Регистрация</button>
+        </div>
+
+        <form id="login-form" class="form" autocomplete="on">
+            <label>
+                Email
+                <input type="email" name="email" id="login-email" required placeholder="user@example.com">
+            </label>
+            <label>
+                Пароль
+                <input type="password" name="password" id="login-password" required minlength="8" placeholder="Не менее 8 символов">
+            </label>
+            <button class="primary" type="submit">Войти</button>
+        </form>
+
+        <form id="register-form" class="form hidden" autocomplete="off">
+            <label>
+                Логин
+                <input type="text" name="username" id="reg-username" required minlength="3" maxlength="50" placeholder="egor">
+            </label>
+            <label>
+                Email
+                <input type="email" name="email" id="reg-email" required placeholder="user@example.com">
+            </label>
+            <label>
+                Пароль
+                <input type="password" name="password" id="reg-password" required minlength="8" placeholder="Не менее 8 символов">
+            </label>
+            <div class="row">
+                <label>
+                    Имя
+                    <input type="text" name="name" id="reg-name" maxlength="50" placeholder="Егор">
+                </label>
+                <label>
+                    Фамилия
+                    <input type="text" name="second_name" id="reg-second-name" maxlength="50" placeholder="Сирота">
+                </label>
+            </div>
+            <label>
+                Роль
+                <select name="role" id="reg-role">
+                    <option value="customer">Клиент</option>
+                    <option value="courier">Курьер</option>
+                    <option value="manager">Менеджер</option>
+                </select>
+            </label>
+            <button class="primary" type="submit">Зарегистрироваться</button>
+        </form>
+
+        <p class="msg" id="auth-msg" role="status"></p>
+    </section>
+
+    <!-- Экран профиля после входа -->
+    <section id="profile-screen" class="hidden">
+        <h1>Личный кабинет</h1>
+        <dl class="profile">
+            <dt>ID</dt><dd id="p-id">-</dd>
+            <dt>Логин</dt><dd id="p-username">-</dd>
+            <dt>Email</dt><dd id="p-email">-</dd>
+            <dt>Имя</dt><dd id="p-name">-</dd>
+            <dt>Фамилия</dt><dd id="p-second-name">-</dd>
+            <dt>Роли</dt><dd id="p-roles">-</dd>
+        </dl>
+        <details class="token-box">
+            <summary>JWT-токен</summary>
+            <code id="p-token"></code>
+        </details>
+        <div class="actions">
+            <button class="primary" id="refresh-btn" type="button">Обновить профиль</button>
+            <button class="secondary" id="logout-btn" type="button">Выйти</button>
+        </div>
+        <p class="msg" id="profile-msg" role="status"></p>
+    </section>
+</main>
+
+<footer class="footer">
+    Go-бэкенд: <code>/api/register</code>, <code>/api/login</code>, <code>/api/me</code>, <code>/api/version</code>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
