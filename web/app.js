@@ -3,16 +3,15 @@
 
     const TOKEN_KEY = "dostavka_token";
 
-    // Если страница открыта с Go-сервера (порт 8080 или тот же origin),
-    // запросы идут туда же. Если с другого адреса (Live Server, file://) -
-    // на localhost:8080. Другой адрес API можно задать через ?api=http://host:port.
+    // Основной адрес API: ?api=... либо тот же origin, с которого открыта
+    // страница (Go-сервер раздаёт web/ сам, на любом порту). Если страница
+    // открыта отдельно (Live Server, file://) и API там не найден, запрос
+    // автоматически повторяется на http://localhost:8080.
     const params = new URLSearchParams(window.location.search);
-    const sameOriginServer =
-        window.location.protocol.startsWith("http") &&
-        (window.location.port === "8080" || window.location.port === "");
-    const API_BASE = (
+    const FALLBACK_API = "http://localhost:8080";
+    let API_BASE = (
         params.get("api") ||
-        (sameOriginServer ? window.location.origin : "http://localhost:8080")
+        (window.location.protocol.startsWith("http") ? window.location.origin : FALLBACK_API)
     ).replace(/\/$/, "");
 
     const $ = (id) => document.getElementById(id);
@@ -41,7 +40,16 @@
         try {
             res = await fetch(API_BASE + path, Object.assign({}, opts, { headers: headers }));
         } catch (e) {
-            throw new Error("Сервер недоступен: " + API_BASE);
+            if (API_BASE !== FALLBACK_API) {
+                API_BASE = FALLBACK_API;
+                try {
+                    res = await fetch(API_BASE + path, Object.assign({}, opts, { headers: headers }));
+                } catch (e2) {
+                    throw new Error("Сервер недоступен: " + API_BASE);
+                }
+            } else {
+                throw new Error("Сервер недоступен: " + API_BASE);
+            }
         }
 
         const text = await res.text();
@@ -95,6 +103,18 @@
     }
 
     async function loadVersion() {
+        try {
+            const data = await api("/api/version", { auth: false });
+            $("version").textContent = "версия: " + data.version;
+            return;
+        } catch (e) {
+            if (API_BASE === FALLBACK_API) {
+                $("version").textContent = "версия: недоступна";
+                return;
+            }
+        }
+        // Страница открыта не с Go-сервера (например, Live Server) - пробуем API на :8080.
+        API_BASE = FALLBACK_API;
         try {
             const data = await api("/api/version", { auth: false });
             $("version").textContent = "версия: " + data.version;
@@ -169,10 +189,11 @@
         showAuth();
     });
 
-    loadVersion();
-    if (localStorage.getItem(TOKEN_KEY)) {
-        loadProfile();
-    } else {
-        showAuth();
-    }
+    loadVersion().finally(() => {
+        if (localStorage.getItem(TOKEN_KEY)) {
+            loadProfile();
+        } else {
+            showAuth();
+        }
+    });
 })();

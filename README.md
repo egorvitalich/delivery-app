@@ -3,38 +3,78 @@
 Учебное приложение доставки: REST API на Go (`net/http`, PostgreSQL, JWT, bcrypt)
 и простая веб-страница входа/регистрации/личного кабинета в папке `web/`.
 
-## Быстрый запуск
+## Запуск на другом компьютере (с нуля)
 
-1. Создайте `.env` рядом с `internal/configs/.env` (или скопируйте `.env.example`):
+Понадобятся: **Go 1.26.5+**, **PostgreSQL** (проверено на 18), **Git**.
+
+1. Установите PostgreSQL (пароль пользователя `postgres` запомните) и Go.
+   Проверьте, что команды доступны в терминале: `go version`, `psql --version`.
+   Если `psql` не находится, используйте полный путь, например
+   `C:\Program Files\PostgreSQL\18\bin\psql.exe`.
+
+2. Скачайте проект:
+
+   ```powershell
+   git clone https://github.com/egorvitalich/delivery-app
+   cd delivery-app
+   ```
+
+   Пока изменения из PR #2 не влиты в `main`, клонируйте ветку:
+   `git clone -b feature/web-frontend https://github.com/egorvitalich/delivery-app`.
+
+3. Создайте пустую базу `dostavka`:
+
+   ```powershell
+   createdb -U postgres dostavka
+   ```
+
+   (или в pgAdmin: правый клик по Databases -> Create -> Database -> `dostavka`).
+
+4. Примените схему и миграцию (выполнять из корня проекта, пароль `postgres`
+   спросят один раз или задайте `$env:PGPASSWORD="ваш_пароль"`):
+
+   ```powershell
+   psql -U postgres -d dostavka -f migrations\000_base_schema.sql
+   psql -U postgres -d dostavka -f migrations\001_auth.sql
+   ```
+
+   `000_base_schema.sql` создаёт таблицы `users`, `customers`, `couriers`,
+   `managers`, `orders` и т. д. с тестовыми данными, `001_auth.sql` добавляет
+   `users.roles` и `application_info`, которые нужны бэкенду.
+
+5. Создайте файл `internal/configs/.env` (скопируйте `.env.example` в
+   `internal/configs\.env` и поправьте значения):
 
    ```
    DB_USER=postgres
-   DB_PASSWORD=ваш_пароль
+   DB_PASSWORD=ваш_пароль_от_postgres
    DB_HOST=localhost
    DB_PORT=5432
    DB_NAME=dostavka
    SERVER_PORT=8080
-   JWT_SECRET=минимум_32_символа_случайной_строки
+   JWT_SECRET=случайная_строка_не_короче_32_символов
    JWT_TTL_HOURS=24
    ```
 
-2. Примените миграцию к существующей базе `dostavka` (добавляет `users.roles`,
-   таблицу `application_info` и разрешает регистрацию курьеров/менеджеров):
+   Сгенерировать `JWT_SECRET` можно так:
+   `[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')`.
 
-   ```powershell
-   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d dostavka -f migrations\001_auth.sql
-   ```
-
-3. Запустите сервер из корня проекта:
+6. Запустите сервер **из корня проекта** (папка `web` ищется относительно
+   текущего каталога):
 
    ```powershell
    go run ./cmd/app
    ```
 
-4. Откройте в браузере <http://localhost:8080/> - страница сама обращается к API
+   В логе должно появиться `Подключено к БД` и `http://localhost:8080`.
+
+7. Откройте в браузере <http://localhost:8080/> - страница сама обращается к API
    на том же адресе. Если открыть `web/index.html` отдельно (Live Server и т. п.),
    запросы пойдут на `http://localhost:8080`; другой адрес API можно задать
    параметром `?api=http://host:port`.
+
+Если на другом компьютере уже есть база `dostavka` из курсовой работы, шаги
+3-4 можно заменить одним применением `migrations\001_auth.sql`.
 
 ## API
 
