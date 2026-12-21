@@ -29,10 +29,14 @@ func NewRouter(d Deps) http.Handler {
 	auth := handlers.AuthMiddleware(d.JWT)
 	mux.Handle("GET /api/me", auth(http.HandlerFunc(d.Auth.Me)))
 
+	// --- фронтенд ---
+	// Отдаём статику из папки web (запускать сервер из корня проекта).
+	mux.Handle("GET /", http.FileServer(http.Dir("web")))
+
 	// Пример для будущих роутов менеджера:
 	// managerOnly := handlers.RequireRole("manager")
 	// mux.Handle("GET /api/manager/orders",
 	//     auth(managerOnly(http.HandlerFunc(someHandler))))
 
-	return mux
+	return handlers.CORS(mux)
 }
